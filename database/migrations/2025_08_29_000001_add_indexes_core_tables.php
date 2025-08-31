@@ -7,29 +7,40 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        // استخدم SQL خام لأن الجداول legacy بأسماء PascalCase
+        // Helper: create index if not exists (MySQL-safe)
+        $createIfMissing = function (string $table, string $index, string $definition) {
+            $exists = DB::table('information_schema.STATISTICS')
+                ->where('TABLE_SCHEMA', DB::raw('DATABASE()'))
+                ->where('TABLE_NAME', $table)
+                ->where('INDEX_NAME', $index)
+                ->exists();
+            if (!$exists) {
+                DB::statement("CREATE INDEX $index ON $table ($definition)");
+            }
+        };
+
         // accounts: فهرس لنوع الحساب + التفعيل
-        DB::statement('CREATE INDEX IF NOT EXISTS idx_accounts_type_active ON accounts (AccountType, IsActive)');
+        $createIfMissing('accounts', 'idx_accounts_type_active', 'AccountType, IsActive');
 
         // payments: فهارس للتاريخ، من/إلى، العملة
-        DB::statement('CREATE INDEX IF NOT EXISTS idx_payments_date ON payments (PaymentDate)');
-        DB::statement('CREATE INDEX IF NOT EXISTS idx_payments_from ON payments (FromAccountID)');
-        DB::statement('CREATE INDEX IF NOT EXISTS idx_payments_to ON payments (ToAccountID)');
-        DB::statement('CREATE INDEX IF NOT EXISTS idx_payments_currency ON payments (CurrencyID)');
+        $createIfMissing('payments', 'idx_payments_date', 'PaymentDate');
+        $createIfMissing('payments', 'idx_payments_from', 'FromAccountID');
+        $createIfMissing('payments', 'idx_payments_to', 'ToAccountID');
+        $createIfMissing('payments', 'idx_payments_currency', 'CurrencyID');
 
         // transactions: التاريخ، الحساب، النوع
-        DB::statement('CREATE INDEX IF NOT EXISTS idx_transactions_date ON transactions (TransactionDate)');
-        DB::statement('CREATE INDEX IF NOT EXISTS idx_transactions_account ON transactions (AccountID)');
-        DB::statement('CREATE INDEX IF NOT EXISTS idx_transactions_account_type ON transactions (AccountID, TransactionType)');
+        $createIfMissing('transactions', 'idx_transactions_date', 'TransactionDate');
+        $createIfMissing('transactions', 'idx_transactions_account', 'AccountID');
+        $createIfMissing('transactions', 'idx_transactions_account_type', 'AccountID, TransactionType');
 
         // products: الصنف
         if (Schema::hasTable('products') && Schema::hasColumn('products','CategoryID')) {
-            DB::statement('CREATE INDEX IF NOT EXISTS idx_products_category ON products (CategoryID)');
+            $createIfMissing('products', 'idx_products_category', 'CategoryID');
         }
 
         // account_balances: فهرس إضافي على التاريخ للتقارير إن لزم
         if (Schema::hasTable('account_balances') && Schema::hasColumn('account_balances','updated_at')) {
-            DB::statement('CREATE INDEX IF NOT EXISTS idx_acc_bal_updated ON account_balances (updated_at)');
+            $createIfMissing('account_balances', 'idx_acc_bal_updated', 'updated_at');
         }
     }
 

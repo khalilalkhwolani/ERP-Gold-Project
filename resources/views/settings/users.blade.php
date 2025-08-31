@@ -221,6 +221,70 @@
     .fade-in {
         animation: fadeIn 0.5s ease forwards;
     }
+
+    /* إصلاح الملصقات (Badges) */
+    .badge {
+        display: inline-block;
+        padding: 0.35em 0.65em;
+        font-size: 0.75em;
+        font-weight: 700;
+        line-height: 1;
+        color: #fff;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 0.375rem;
+        min-width: 60px;
+    }
+
+    .badge.bg-info {
+        background-color: #0dcaf0 !important;
+        color: #000 !important;
+    }
+
+    .badge.bg-success {
+        background-color: var(--success) !important;
+        color: #fff !important;
+    }
+
+    .badge.bg-secondary {
+        background-color: #6c757d !important;
+        color: #fff !important;
+    }
+
+    .badge.bg-warning {
+        background-color: var(--warning) !important;
+        color: #000 !important;
+    }
+
+    .badge.bg-danger {
+        background-color: var(--danger) !important;
+        color: #fff !important;
+    }
+
+    .badge.bg-primary {
+        background-color: #0d6efd !important;
+        color: #fff !important;
+    }
+
+    /* تحسين الجدول */
+    .table-dark {
+        --bs-table-bg: var(--card);
+        --bs-table-striped-bg: rgba(212, 175, 55, 0.05);
+        --bs-table-border-color: rgba(212, 175, 55, 0.2);
+        color: var(--text);
+    }
+
+    .table-dark th {
+        background-color: rgba(212, 175, 55, 0.1);
+        color: var(--gold-1);
+        font-weight: 700;
+        border-color: rgba(212, 175, 55, 0.3);
+    }
+
+    .table-dark td {
+        border-color: rgba(212, 175, 55, 0.15);
+    }
 </style>
 @endpush
 @section('content')
@@ -233,13 +297,30 @@
         </h1>
     </div>
 
-    <!-- الصفحة التعريفية -->
+    <!-- الصفحة التعريفية + بحث -->
     <div class="info-box fade-in" style="animation-delay: 0.1s">
-        <p>صفحة مبدئية لإدارة المستخدمين والمجموعات والصلاحيات. يمكنك من خلال هذه الصفحة إضافة مستخدمين جدد للنظام وتحديد صلاحياتهم ومجموعاتهم.</p>
+        <form method="GET" action="{{ route('settings.users') }}" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label">بحث</label>
+                <input type="text" class="form-control" name="q" value="{{ $q ?? '' }}" placeholder="ابحث بالاسم أو اسم المستخدم">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">تصفية حسب المجموعة</label>
+                <select name="group_id" class="form-select">
+                    <option value="">الكل</option>
+                    @foreach(($groups ?? []) as $g)
+                        <option value="{{ $g->GroupID }}" {{ (string)($groupId ?? '') === (string)$g->GroupID ? 'selected' : '' }}>{{ $g->GroupName }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-success w-100" type="submit"><i class="fas fa-search"></i> بحث</button>
+            </div>
+        </form>
     </div>
 
     <!-- نموذج إضافة مستخدم -->
-    <div class="card fade-in" style="animation-delay: 0.2s">
+    <div class="card fade-in" style="animation-delay: 0.15s">
         <div class="card-body">
             @if(session('status'))
                 <div class="alert alert-success">
@@ -275,13 +356,7 @@
                         </label>
                         <input type="text" name="UserName" class="form-control" required placeholder="أدخل اسم المستخدم">
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label">
-                            <i class="fas fa-envelope" style="margin-left: 5px;"></i>
-                            البريد الإلكتروني (اختياري)
-                        </label>
-                        <input type="email" name="Email" class="form-control" placeholder="example@email.com">
-                    </div>
+
                     <div class="col-md-2">
                         <label class="form-label">
                             <i class="fas fa-toggle-on" style="margin-left: 5px;"></i>
@@ -302,9 +377,14 @@
                     <div class="col-md-4">
                         <label class="form-label">
                             <i class="fas fa-users" style="margin-left: 5px;"></i>
-                            المجموعة (GroupID)
+                            المجموعة
                         </label>
-                        <input type="number" name="GroupID" class="form-control" min="1" placeholder="اختياري">
+                        <select name="GroupID" class="form-select">
+                            <option value="">— بدون مجموعة —</option>
+                            @foreach(($groups ?? []) as $g)
+                                <option value="{{ $g->GroupID }}">{{ $g->GroupName }} (ID: {{ $g->GroupID }})</option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="col-md-4 d-flex align-items-end">
                         <button type="submit" class="btn btn-success">
@@ -317,19 +397,101 @@
         </div>
     </div>
 
-    <!-- قسم تجربة API -->
-    <div class="card fade-in" style="animation-delay: 0.3s">
+    <!-- قائمة المستخدمين -->
+    <div class="card fade-in" style="animation-delay: 0.25s">
         <div class="card-body">
-            <h5><i class="fas fa-code" style="margin-left: 8px;"></i> تجربة API (JWT)</h5>
-            <p class="text-muted">
-                يمكنك اختبار تسجيل الدخول عبر API باستخدام Postman: 
-                <code>POST /api/login</code> 
-                مع JSON: 
-                <code>{"username":"X","password":"Y"}</code> 
-                ثم استدعاء 
-                <code>GET /api/me</code> 
-                باستخدام التوكن.
-            </p>
+            <h5><i class="fas fa-users" style="margin-left: 8px;"></i> المستخدمون</h5>
+            <div class="table-responsive">
+                <table class="table table-dark table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الاسم الكامل</th>
+                            <th>اسم المستخدم</th>
+                            <th>المجموعة</th>
+                            <th class="text-center">الحالة</th>
+                            <th class="text-center">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse(($users ?? []) as $u)
+                            <tr>
+                                <td>{{ $u->UserID }}</td>
+                                <td>{{ $u->FullName }}</td>
+                                <td><code>{{ $u->UserName ?? $u->Username ?? '-' }}</code></td>
+                                <td><span class="badge bg-info">{{ $u->GroupName ?? '—' }}</span></td>
+                                <td class="text-center">
+                                    @if((int)($u->IsActive ?? 0) === 1)
+                                        <span class="badge bg-success">فعّال</span>
+                                    @else
+                                        <span class="badge bg-secondary">غير فعّال</span>
+                                    @endif
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-inline-flex g-2">
+                                        @can('Manage_Users')
+                                            @if((int)($u->IsActive ?? 0) === 1)
+                                                <form method="POST" action="{{ route('settings.users.deactivate', $u->UserID) }}" class="me-1">
+                                                    @csrf
+                                                    <button class="btn btn-sm btn-warning" onclick="return confirm('تعطيل المستخدم؟')">
+                                                        <i class="fas fa-user-slash"></i> تعطيل
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <form method="POST" action="{{ route('settings.users.activate', $u->UserID) }}" class="me-1">
+                                                    @csrf
+                                                    <button class="btn btn-sm btn-success" onclick="return confirm('تفعيل المستخدم؟')">
+                                                        <i class="fas fa-user-check"></i> تفعيل
+                                                    </button>
+                                                </form>
+                                            @endif
+
+                                            <!-- تعديل بيانات أساسية -->
+                                            <form method="POST" action="{{ route('settings.users.update', $u->UserID) }}" class="me-1">
+                                                @csrf
+                                                @method('PUT')
+                                                <input type="hidden" name="IsActive" value="{{ (int)($u->IsActive ?? 0) }}">
+                                                <input type="hidden" name="GroupID" value="{{ (int)($u->GroupID ?? 0) ?: '' }}">
+                                                <input type="hidden" name="FullName" value="{{ $u->FullName }}">
+                                                <button class="btn btn-sm btn-primary" onclick="return confirm('تعديل المستخدم (سيتم حفظ الاسم/المجموعة/الحالة الحالية)؟')">
+                                                    <i class="fas fa-edit"></i> تعديل
+                                                </button>
+                                            </form>
+
+                                            <!-- حذف -->
+                                            <form method="POST" action="{{ route('settings.users.destroy', $u->UserID) }}" onsubmit="return confirm('حذف المستخدم نهائيًا؟');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash"></i> حذف
+                                                </button>
+                                            </form>
+                                        @endcan
+
+                                        <!-- إعادة تعيين كلمة المرور -->
+                                        @can('Manage_Users')
+                                        <form method="POST" action="{{ route('settings.users.reset', $u->UserID) }}" onsubmit="return confirm('تحديث كلمة المرور للمستخدم؟');">
+                                            @csrf
+                                            <div class="input-group input-group-sm">
+                                                <input type="password" required name="new_password" class="form-control" placeholder="كلمة مرور جديدة">
+                                                <button class="btn btn-sm btn-secondary">
+                                                    <i class="fas fa-key"></i> تحديث
+                                                </button>
+                                            </div>
+                                        </form>
+                                        @endcan
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="text-center text-muted">لا يوجد مستخدمون</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            @if(isset($users))
+                <div class="mt-3">{{ $users->links() }}</div>
+            @endif
         </div>
     </div>
 </div>

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -27,11 +28,13 @@ class TransactionController extends Controller
 
     public function createSale(): View
     {
+        abort_unless(Gate::allows('Create_Sale_Invoice'), 403);
         return $this->createCommon('Sale');
     }
 
     public function createPurchase(): View
     {
+        abort_unless(Gate::allows('Create_Purchase_Invoice'), 403);
         return $this->createCommon('Purchase');
     }
 
@@ -54,26 +57,16 @@ class TransactionController extends Controller
         return view('transactions.create', compact('type','accounts','cashAndBanks','currencies','products'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(\App\Http\Requests\TransactionStoreRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'type'          => 'required|in:Sale,Purchase',
-            'AccountID'     => 'required|integer',
-            'CurrencyID'    => 'required|integer',
-            'TransactionDate'=> 'required|date',
-            'Notes'         => 'nullable|string|max:255',
+        $data = $request->validated();
 
-            // بنية العناصر
-            'items'                     => 'required|array|min:1',
-            'items.*.ProductID'         => 'required|integer',
-            'items.*.Quantity'          => 'required|numeric|min:0.0001',
-            'items.*.UnitPrice'         => 'required|numeric|min:0',
-            'items.*.GoldWeight'        => 'nullable|numeric|min:0',
-
-            // الدفعة المقدّمة
-            'upfront.amount'            => 'nullable|numeric|min:0',
-            'upfront.cash_account_id'   => 'nullable|integer',
-        ]);
+        // Enforce type-specific permission
+        if (($data['type'] ?? null) === 'Sale') {
+            abort_unless(Gate::allows('Create_Sale_Invoice'), 403);
+        } elseif (($data['type'] ?? null) === 'Purchase') {
+            abort_unless(Gate::allows('Create_Purchase_Invoice'), 403);
+        }
 
         // تحقق حالة الحساب الخاص بالدفعة المقدّمة (الصندوق/البنك) إن تم تمريره
         if (!empty($data['upfront']['cash_account_id'])) {

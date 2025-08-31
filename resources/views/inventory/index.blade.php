@@ -10,7 +10,9 @@
             <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="ابحث باسم أو كود المنتج">
             <button class="btn btn-outline-success"><i class="fas fa-search"></i></button>
         </form>
+        @can('Inventory_Create')
         <a class="btn btn-success" href="{{ route('inventory.create') }}"><i class="fas fa-plus"></i> منتج جديد</a>
+        @endcan
     </div>
 
     <div class="table-responsive">
@@ -59,12 +61,21 @@
                     {{-- <td>—</td> --}} {{-- لا يوجد حقل للعملة في جدول المنتجات --}}
                     <td>
                         <a class="btn btn-sm btn-outline-primary" href="{{ route('inventory.show', $p) }}"><i class="fas fa-eye"></i></a>
+                        @can('Inventory_Edit')
                         <a class="btn btn-sm btn-outline-secondary" href="{{ route('inventory.edit', $p) }}"><i class="fas fa-pen"></i></a>
+                        @else
+                        <a class="btn btn-sm btn-outline-secondary disabled" href="#" title="لا تملك صلاحية التعديل"><i class="fas fa-pen"></i></a>
+                        @endcan
+
+                        @can('Inventory_Delete')
                         <form method="POST" action="{{ route('inventory.destroy', $p) }}" class="d-inline" onsubmit="return confirm('حذف المنتج؟');">
                           @csrf
                           @method('DELETE')
                           <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
                         </form>
+                        @else
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="alert('ليس لديك صلاحية الحذف'); return false;"><i class="fas fa-trash"></i></button>
+                        @endcan
                     </td>
                 </tr>
             @empty

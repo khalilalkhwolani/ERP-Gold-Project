@@ -3,92 +3,232 @@
 
 @push('head')
 <style>
-    .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-    .card{background:#0f1729;border:1px solid rgba(212,175,55,.25);border-radius:12px;padding:16px;color:#e5e7eb}
-    .card h3{margin:0 0 8px;color:#d4af37;font-size:18px}
-    .card p{margin:0 0 12px;color:#94a3b8}
-    .btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#d4af37,#b8941f);color:#0f172a;border:none;border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:700}
+    /* -- المتغيرات الرئيسية للألوان من تصميمك -- */
+    :root {
+        --app-bg: #f0f2f5; /* لون خلفية الصفحة الرئيسي (فاتح) */
+        --primary-dark: #1e293b; /* الكحلي الداكن المستخدم في الهيدر والبطاقات */
+        --primary-gold: #d4af37; /* اللون الذهبي الرئيسي */
+        --gold-hover: #e6c35c;   /* لون ذهبي أفتح عند مرور الماوس */
+        --card-bg: #ffffff;     /* لون خلفية البطاقات */
+        --card-border: #dee2e6; /* لون حدود البطاقات */
+        --text-light: #f8fafc;  /* لون النصوص الفاتحة (على خلفية داكنة) */
+        --text-dark: #343a40;   /* لون النصوص الداكنة */
+        --text-muted: #6c757d;  /* لون النصوص الثانوية (الرمادي) */
+    }
+
+    /* -- تنسيق الصفحة العام -- */
+    .settings-page-container {
+        padding: 1rem 0;
+        background-color: var(--app-bg);
+    }
+
+    /* -- قسم الهيرو (العنوان الرئيسي) -- */
+    .settings-hero {
+        background-color: var(--primary-dark);
+        color: var(--text-light);
+        padding: 20px 25px;
+        border-radius: 12px; /* حواف دائرية متناسقة مع البطاقات */
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .settings-hero-title h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--primary-gold);
+    }
+    .settings-hero-title .subtitle {
+        color: var(--text-light);
+        opacity: 0.8;
+        font-size: 15px;
+        margin-top: 5px;
+    }
+    .btn-help {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--text-light);
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-weight: 600;
+        transition: background-color 0.2s ease;
+    }
+    .btn-help:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* -- شبكة البطاقات -- */
+    .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    /* -- تصميم البطاقة -- */
+    .settings-card {
+        background-color: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: right;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .settings-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .settings-card-header {
+        flex-grow: 1; /* يدفع الأزرار للأسفل */
+    }
+    .settings-card-header h3 {
+        margin: 0 0 8px;
+        color: var(--primary-dark);
+        font-size: 20px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    .settings-card-header h3 i {
+        color: var(--primary-gold); /* أيقونة العنوان باللون الذهبي */
+    }
+    .settings-card-header p {
+        margin: 0 0 20px;
+        color: var(--text-muted);
+        font-size: 15px;
+        min-height: 45px; /* يضمن أن الوصف يأخذ مساحة ثابتة */
+    }
+    .settings-card .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        margin-top: auto; /* يثبت الأزرار في الأسفل */
+    }
+
+    /* -- تصميم الأزرار الذهبية -- */
+    .btn-gold {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background-color: var(--primary-gold);
+        color: var(--primary-dark);
+        border: none;
+        border-radius: 8px;
+        padding: 10px 18px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .btn-gold:hover {
+        background-color: var(--gold-hover);
+        color: #000;
+        transform: translateY(-2px);
+    }
+
+    /* -- تصميم النافذة المنبثقة (Modal) -- */
+    .modal-content { border-radius: 12px; }
+    .modal-header { background-color: var(--primary-dark); color: var(--text-light); }
+    .modal-header .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+    .modal-title { color: var(--primary-gold); }
 </style>
 @endpush
 
 @section('content')
-<div class="page-header d-flex align-items-center justify-content-between" style="background:linear-gradient(135deg,#d4af37,#997515);color:#0f172a;padding:16px;border-radius:12px">
-    <h1 style="margin:0"><i class="fas fa-cog" style="margin-left:8px"></i> إعدادات النظام</h1>
-    <button type="button" class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#settingsHelpModal">
-        <i class="fas fa-question-circle"></i> مساعدة
-    </button>
-</div>
-
-<!-- Settings Help Modal -->
-<div class="modal fade" id="settingsHelpModal" tabindex="-1" aria-labelledby="settingsHelpModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="settingsHelpModalLabel">مساعدة: قسم الإعدادات</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body" style="line-height:1.9">
-        <p><strong>ما هو الغرض من هذا القسم؟</strong> قسم "الإعدادات" هو "غرفة التحكم" أو "ورشة الصيانة" الخاصة بالنظام. لا ندخل إليه كل يوم، بل فقط عندما نريد تغيير قاعدة أساسية في طريقة عمل البرنامج. إنه قسم مخصص لمدير النظام فقط لأنه يحتوي على خيارات حساسة تؤثر على النظام بأكمله.</p>
-        <hr>
-        <p><strong>ماذا يوجد داخل هذا القسم؟</strong> عند فتح الإعدادات ستجد بطاقات فرعية، أهمها:</p>
-        <ul>
-          <li>
-            <strong>إدارة المستخدمين (Users Management)</strong>
-            <ul>
-              <li><strong>ماذا تفعل هنا؟</strong> إضافة الموظفين الجدد الذين سيستخدمون البرنامج وتعيين اسم مستخدم وكلمة مرور.</li>
-              <li><strong>لماذا هي مهمة؟</strong> لا يمكن لأي موظف الدخول للنظام بدون حساب يتم إنشاؤه هنا.</li>
-            </ul>
-          </li>
-          <li>
-            <strong>المجموعات والصلاحيات (Roles & Permissions)</strong>
-            <ul>
-              <li><strong>ماذا تفعل هنا؟</strong> تعريف الأدوار وتحديد صلاحيات كل دور (مثال: البائعون، المدراء).</li>
-              <li><strong>لماذا هي مهمة؟</strong> لضبط ما يستطيع كل مستخدم رؤيته وفعله داخل النظام.</li>
-            </ul>
-          </li>
-          <li>
-            <strong>إدارة العملات (Currencies)</strong>
-            <ul>
-              <li><strong>ماذا تفعل هنا؟</strong> تعريف العملات المعتمدة وتحديد العملة الافتراضية.</li>
-              <li><strong>لماذا هي مهمة؟</strong> لا يمكن إصدار فاتورة بعملة غير معرّفة مسبقاً.</li>
-            </ul>
-          </li>
-          <li>
-            <strong>إدارة فئات المنتجات (Categories)</strong>
-            <ul>
-              <li><strong>ماذا تفعل هنا؟</strong> إنشاء التصنيفات الرئيسية للبضاعة (خواتم، أساور، قلائد، سبائك).</li>
-              <li><strong>لماذا هي مهمة؟</strong> لتنظيم المخزون وتسهيل البحث وإعداد التقارير.</li>
-            </ul>
-          </li>
-        </ul>
-        <hr>
-        <p><strong>الخلاصة:</strong> قسم تأسيسي يُستخدم نادراً ومخصص للمدير لضبط قواعد وهيكل النظام.</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="settings-grid" style="margin-top:16px">
-    <div class="card">
-        <h3><i class="fas fa-money-bill-wave" style="margin-left:8px"></i> العملات</h3>
-        <p>تعريف وإدارة العملات الافتراضية وأسعار الصرف.</p>
-        <a href="{{ route('settings.currencies.index') }}" class="btn"><i class="fas fa-arrow-left"></i> إدارة</a>
-    </div>
-    <div class="card">
-        <h3><i class="fas fa-list" style="margin-left:8px"></i> الفئات</h3>
-        <p>تعريف فئات المنتجات المستخدمة عند إضافة المنتجات.</p>
-        <a href="{{ route('settings.categories.index') }}" class="btn"><i class="fas fa-arrow-left"></i> إدارة</a>
-    </div>
-    <div class="card">
-        <h3><i class="fas fa-users-cog" style="margin-left:8px"></i> المستخدمون والصلاحيات</h3>
-        <p>إدارة المستخدمين والمجموعات والصلاحيات الأساسية.</p>
-        <div class="d-flex gap-2">
-            <a href="{{ route('settings.users') }}" class="btn"><i class="fas fa-user-plus"></i> إضافة/إدارة المستخدمين</a>
-            <a href="{{ route('settings.roles.index') }}" class="btn"><i class="fas fa-shield-alt"></i> الأدوار والصلاحيات</a>
+<div class="container-fluid settings-page-container">
+    <!-- Hero -->
+    <div class="settings-hero">
+        <div class="settings-hero-title">
+            <h1><i class="fas fa-cogs"></i> إعدادات النظام</h1>
+            <div class="subtitle">تخصيص أساسيات النظام: المستخدمون، الصلاحيات، العملات، الفئات وأسعار الصرف.</div>
         </div>
+        <button type="button" class="btn btn-help" data-bs-toggle="modal" data-bs-target="#settingsHelpModal">
+            <i class="fas fa-question-circle"></i> مساعدة
+        </button>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="settings-grid">
+        <!-- Users & Permissions Card -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h3>المستخدمون والصلاحيات <i class="fas fa-users-cog"></i></h3>
+                <p>إدارة المستخدمين والمجموعات وتحديد صلاحيات الوصول لكل دور.</p>
+            </div>
+            <div class="actions">
+                <a href="{{ route('settings.users') }}" class="btn-gold"><i class="fas fa-user-plus"></i> إدارة المستخدمين</a>
+                <a href="{{ route('settings.roles.index') }}" class="btn-gold"><i class="fas fa-user-shield"></i> الأدوار والصلاحيات</a>
+                <a href="{{ route('settings.sessions.index') }}" class="btn-gold"><i class="fas fa-plug"></i> الجلسات النشطة</a>
+            </div>
+        </div>
+
+        <!-- Currencies Card -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h3>العملات <i class="fas fa-coins"></i></h3>
+                <p>تعريف وإدارة العملات المستخدمة في النظام وتعيين العملة الافتراضية.</p>
+            </div>
+            <div class="actions">
+                <a href="{{ route('settings.currencies.index') }}" class="btn-gold"><i class="fas fa-dollar-sign"></i> إدارة العملات</a>
+            </div>
+        </div>
+
+        <!-- Exchange Rates Card -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h3>أسعار الصرف <i class="fas fa-exchange-alt"></i></h3>
+                <p>تسجيل أسعار التحويل والبيع والشراء وحدودها لكل زوج عملات.</p>
+            </div>
+            <div class="actions">
+                <a href="{{ route('settings.exchange_rates.index') }}" class="btn-gold"><i class="fas fa-table"></i> عرض الأسعار</a>
+            </div>
+        </div>
+
+        <!-- Categories Card -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h3>الفئات <i class="fas fa-tags"></i></h3>
+                <p>إنشاء وتحديث فئات المنتجات لتسهيل تنظيم المخزون والتقارير.</p>
+            </div>
+            <div class="actions">
+                <a href="{{ route('settings.categories.index') }}" class="btn-gold"><i class="fas fa-stream"></i> إدارة الفئات</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal fade" id="settingsHelpModal" tabindex="-1" aria-labelledby="settingsHelpModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="settingsHelpModalLabel">مساعدة: قسم الإعدادات</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" style="line-height:1.9">
+            <p><strong>الغرض:</strong> قسم حساس لإدارة قواعد عمل النظام. يُنصح أن يستخدمه مدير النظام فقط.</p>
+            <ul>
+              <li><strong>المستخدمون والصلاحيات:</strong> إنشاء المستخدمين، تعيين الأدوار والصلاحيات.</li>
+              <li><strong>العملات:</strong> تعريف العملات المعتمدة وتحديد الافتراضي.</li>
+              <li><strong>أسعار الصرف:</strong> إضافة وتحديث أسعار التحويل والبيع والشراء.</li>
+              <li><strong>الفئات:</strong> تنظيم فئات المنتجات لتسهيل الإدخال والتقارير.</li>
+            </ul>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+          </div>
+        </div>
+      </div>
     </div>
 </div>
 @endsection

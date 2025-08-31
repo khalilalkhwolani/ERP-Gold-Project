@@ -20,21 +20,24 @@ class AuthController extends Controller
     }
 
     /** Handle login with legacy-hash upgrade (MD5 -> bcrypt) */
-    public function login(Request $request)
+    public function login(\App\Http\Requests\LoginRequest $request)
     {
-        $credentials = $request->validate([
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
-        ], [], [
-            'username' => 'اسم المستخدم',
-            'password' => 'كلمة المرور',
-        ]);
+        // Validated input via FormRequest
+        $credentials = $request->validated();
 
         $remember = (bool) $request->boolean('remember');
 
-        // Try to find the user by legacy Username column
-        $user = User::where('Username', $credentials['username'])->first();
+        // Find user by either Username (snake) or UserName (Pascal) columns
+        $user = User::where('Username', $credentials['username'])
+            ->orWhere('UserName', $credentials['username'])
+            ->first();
         if ($user) {
+            // Block inactive users explicitly
+            $isActive = (bool)($user->is_active ?? $user->IsActive ?? false);
+            if (!$isActive) {
+                return back()->withErrors(['username' => 'هذا الحساب غير فعّال.'])->onlyInput('username');
+            }
+
             $stored = (string) $user->PasswordHash;
 
             // Detect bcrypt by prefix; otherwise treat as legacy (e.g., MD5)

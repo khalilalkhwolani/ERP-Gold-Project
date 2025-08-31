@@ -16,6 +16,20 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'jwt.auth'    => \PHPOpenSourceSaver\JWTAuth\Http\Middleware\Authenticate::class,
             'jwt.refresh' => \PHPOpenSourceSaver\JWTAuth\Http\Middleware\RefreshToken::class,
+            'security.headers' => \App\Http\Middleware\SecurityHeaders::class,
+            'redirect.https'   => \App\Http\Middleware\RedirectToHttps::class,
+            'api.rate.limit'   => \App\Http\Middleware\ApiRateLimit::class,
+        ]);
+
+        // أضف الوسيطين إلى طبقة الويب وطبقة API (يمكن تعديل ذلك حسب الحاجة)
+        $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\RedirectToHttps::class,
+        ]);
+
+        $middleware->api(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\RedirectToHttps::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

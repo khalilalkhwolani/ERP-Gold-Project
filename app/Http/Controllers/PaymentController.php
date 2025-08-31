@@ -115,19 +115,10 @@ class PaymentController extends Controller
         return view('payments.create', compact('type', 'cashAndBanks', 'customers', 'suppliers', 'currencies', 'linkedTransaction'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(\App\Http\Requests\PaymentStoreRequest $request): RedirectResponse
     {
-        // Common validation
-        $data = $request->validate([
-            'type' => 'required|in:receipt,disbursement,transfer',
-            'from_account_id' => 'required|integer',
-            'to_account_id' => 'required|integer|different:from_account_id',
-            'payment_date' => 'required|date',
-            'amount' => 'required|numeric|min:0.01',
-            'currency_id' => 'required|integer',
-            'description' => 'nullable|string|max:255',
-            'transaction_id' => 'nullable|integer',
-        ]);
+        // Validated input via FormRequest
+        $data = $request->validated();
 
         // Business rules depending on type
         if ($data['type'] === 'receipt') {

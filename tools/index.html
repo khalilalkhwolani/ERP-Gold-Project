@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أدوات النظام - XAU</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #d4af37, #b8941f);
+            color: #0f172a;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 40px;
+        }
+        
+        .tool-category {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .tool-category:hover {
+            border-color: #d4af37;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .category-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tool-list {
+            list-style: none;
+        }
+        
+        .tool-item {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border-right: 4px solid #d4af37;
+            transition: all 0.2s ease;
+        }
+        
+        .tool-item:hover {
+            background: #fef3c7;
+            transform: translateX(-5px);
+        }
+        
+        .tool-link {
+            text-decoration: none;
+            color: #1e293b;
+            font-weight: 500;
+            display: block;
+        }
+        
+        .tool-description {
+            font-size: 0.9em;
+            color: #64748b;
+            margin-top: 5px;
+        }
+        
+        .quick-actions {
+            background: #1e293b;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            background: #d4af37;
+            color: #0f172a;
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            background: #b8941f;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛠️ أدوات النظام</h1>
+            <p>مجموعة شاملة من الأدوات لمراقبة وإدارة النظام</p>
+        </div>
+        
+        <div class="tools-grid">
+            <!-- أدوات الجلسات -->
+            <div class="tool-category">
+                <div class="category-title">
+                    <span>👥</span>
+                    إدارة الجلسات
+                </div>
+                <ul class="tool-list">
+                    <li class="tool-item">
+                        <a href="sessions/monitor_sessions.php" class="tool-link">مراقب الجلسات</a>
+                        <div class="tool-description">مراقبة الجلسات النشطة والمنتهية</div>
+                    </li>
+                    <li class="tool-item">
+                        <a href="sessions/cleanup_sessions.php" class="tool-link">تنظيف الجلسات</a>
+                        <div class="tool-description">حذف الجلسات المنتهية</div>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- أدوات JWT -->
+            <div class="tool-category">
+                <div class="category-title">
+                    <span>🔐</span>
+                    اختبار JWT
+                </div>
+                <ul class="tool-list">
+                    <li class="tool-item">
+                        <a href="jwt/jwt_test.php" class="tool-link">اختبار JWT الشامل</a>
+                        <div class="tool-description">فحص شامل لوظائف JWT</div>
+                    </li>
+                    <li class="tool-item">
+                        <a href="jwt/jwt_api_test.php" class="tool-link">اختبار JWT عبر API</a>
+                        <div class="tool-description">اختبار JWT من خلال API</div>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- أدوات النظام -->
+            <div class="tool-category">
+                <div class="category-title">
+                    <span>⚙️</span>
+                    مراقبة النظام
+                </div>
+                <ul class="tool-list">
+                    <li class="tool-item">
+                        <a href="system/system_status.php" class="tool-link">تقرير حالة النظام</a>
+                        <div class="tool-description">تقرير مفصل عن النظام</div>
+                    </li>
+                    <li class="tool-item">
+                        <a href="system/health_check.php" class="tool-link">فحص صحة النظام</a>
+                        <div class="tool-description">فحص سريع للنظام</div>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- التقارير -->
+            <div class="tool-category">
+                <div class="category-title">
+                    <span>📊</span>
+                    التقارير
+                </div>
+                <ul class="tool-list">
+                    <li class="tool-item">
+                        <a href="reports/session_analysis.md" class="tool-link">تحليل الجلسات</a>
+                        <div class="tool-description">تقرير مشاكل الجلسات</div>
+                    </li>
+                    <li class="tool-item">
+                        <a href="reports/jwt_status.md" class="tool-link">حالة JWT</a>
+                        <div class="tool-description">تقرير حالة JWT</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="quick-actions">
+            <h3>🚀 إجراءات سريعة</h3>
+            <div class="action-buttons">
+                <a href="../" class="action-btn">العودة للموقع</a>
+                <a href="system/health_check.php" class="action-btn">فحص سريع</a>
+                <a href="cleanup_old_files.php" class="action-btn">تنظيف الملفات</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
