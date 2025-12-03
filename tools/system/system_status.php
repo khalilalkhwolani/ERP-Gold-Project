@@ -1,114 +1,114 @@
 <?php
-// تحديد المسار الصحيح
+// Set correct path
 $basePath = dirname(dirname(__DIR__));
 require_once $basePath . '/vendor/autoload.php';
 
-// تحميل Laravel
+// Load Laravel
 $app = require_once $basePath . '/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
 use Illuminate\Support\Facades\DB;
 
-echo "=== تقرير حالة النظام ===\n";
-echo "التاريخ والوقت: " . date('Y-m-d H:i:s') . "\n";
+echo "=== System Status Report ===\n";
+echo "Date & Time: " . date('Y-m-d H:i:s') . "\n";
 echo str_repeat("=", 60) . "\n";
 
 try {
-    // 1. حالة قاعدة البيانات
-    echo "1. حالة قاعدة البيانات:\n";
+    // 1. Database status
+    echo "1. Database Status:\n";
     try {
         DB::connection()->getPdo();
-        echo "   ✓ الاتصال بقاعدة البيانات: نجح";
+        echo "   ✓ Database Connection: Success\n";
     } catch (Exception $e) {
-        echo "   ✗ الاتصال بقاعدة البيانات: فشل - " . $e->getMessage();
+        echo "   ✗ Database Connection: Failed - " . $e->getMessage() . "\n";
         exit;
     }
-    
-    // 2. الجداول الأساسية
-    echo "2. الجداول الأساسية:\n";
+
+    // 2. Core tables
+    echo "\n2. Core Tables:\n";
     $tables = [
-        'users' => 'المستخدمين',
-        'sessions' => 'الجلسات',
-        'currencies' => 'العملات',
-        'categories' => 'الفئات',
-        'accounts' => 'الحسابات'
+        'users' => 'Users',
+        'sessions' => 'Sessions',
+        'currencies' => 'Currencies',
+        'categories' => 'Categories',
+        'accounts' => 'Accounts'
     ];
-    
+
     foreach ($tables as $table => $name) {
         try {
             $count = DB::table($table)->count();
-            echo "   ✓ $name: $count سجل\n";
+            echo "   ✓ $name: $count records\n";
         } catch (Exception $e) {
-            echo "   ✗ $name: غير موجود\n";
+            echo "   ✗ $name: Not found\n";
         }
     }
     
-    // 3. حالة الجلسات
-    echo "\n3. حالة الجلسات:\n";
+    // 3. Session status
+    echo "\n3. Session Status:\n";
     try {
         $totalSessions = DB::table('sessions')->count();
         $activeSessions = DB::table('sessions')
             ->where('last_activity', '>', time() - config('session.lifetime') * 60)
             ->count();
         $expiredSessions = $totalSessions - $activeSessions;
-        
-        echo "   إجمالي الجلسات: $totalSessions\n";
-        echo "   الجلسات النشطة: $activeSessions\n";
-        echo "   الجلسات المنتهية: $expiredSessions\n";
+
+        echo "   Total Sessions: $totalSessions\n";
+        echo "   Active Sessions: $activeSessions\n";
+        echo "   Expired Sessions: $expiredSessions\n";
     } catch (Exception $e) {
-        echo "   ✗ خطأ في قراءة الجلسات: " . $e->getMessage() . "\n";
+        echo "   ✗ Error reading sessions: " . $e->getMessage() . "\n";
     }
-    
-    // 4. إعدادات الجلسة
-    echo "\n4. إعدادات الجلسة:\n";
+
+    // 4. Session settings
+    echo "\n4. Session Settings:\n";
     echo "   Driver: " . config('session.driver') . "\n";
-    echo "   Lifetime: " . config('session.lifetime') . " دقيقة\n";
+    echo "   Lifetime: " . config('session.lifetime') . " minutes\n";
     echo "   Secure Cookie: " . (config('session.secure') ? 'true' : 'false') . "\n";
-    
-    // 5. ملفات الجلسة
-    echo "\n5. ملفات الجلسة:\n";
+
+    // 5. Session files
+    echo "\n5. Session Files:\n";
     $sessionPath = storage_path('framework/sessions');
     if (is_dir($sessionPath)) {
         $files = glob($sessionPath . '/*');
         $fileCount = count($files);
-        echo "   إجمالي ملفات الجلسة: $fileCount\n";
-        
+        echo "   Total Session Files: $fileCount\n";
+
         $oldFiles = 0;
         foreach ($files as $file) {
             if (filemtime($file) < time() - config('session.lifetime') * 60) {
                 $oldFiles++;
             }
         }
-        echo "   الملفات القديمة: $oldFiles\n";
+        echo "   Old Files: $oldFiles\n";
     } else {
-        echo "   مجلد الجلسات غير موجود\n";
+        echo "   Sessions directory not found\n";
     }
-    
-    // 6. حالة JWT
-    echo "\n6. حالة JWT:\n";
+
+    // 6. JWT status
+    echo "\n6. JWT Status:\n";
     $jwtTtl = config('jwt.ttl', 60);
     $jwtSecret = config('jwt.secret');
-    echo "   JWT_TTL: $jwtTtl دقيقة\n";
-    echo "   JWT_SECRET: " . (strlen($jwtSecret) > 10 ? "موجود" : "مفقود") . "\n";
-    
-    // فحص JWT blacklist
+    echo "   JWT_TTL: $jwtTtl minutes\n";
+    echo "   JWT_SECRET: " . (strlen($jwtSecret) > 10 ? "Present" : "Missing") . "\n";
+
+    // Check JWT blacklist
     try {
         $blacklistCount = DB::table('jwt_blacklist')->count();
-        echo "   JWT Blacklist: $blacklistCount token\n";
+        echo "   JWT Blacklist: $blacklistCount tokens\n";
     } catch (Exception $e) {
-        echo "   JWT Blacklist: غير موجود\n";
+        echo "   JWT Blacklist: Not found\n";
     }
-    
-    // 7. الأخطاء الحديثة
-    echo "\n7. الأخطاء الحديثة:\n";
+
+    // 7. Recent errors
+    echo "\n7. Recent Errors:\n";
     $logPath = storage_path('logs/laravel.log');
     if (file_exists($logPath)) {
         $logContent = file_get_contents($logPath);
         $todayErrors = substr_count($logContent, date('Y-m-d'));
-        echo "   أخطاء اليوم: $todayErrors\n";
-        
-        // آخر خطأ
+        echo "   Today's Errors: $todayErrors\n";
+
+        // Last error
         $lines = file($logPath);
         $lastError = '';
         for ($i = count($lines) - 1; $i >= 0; $i--) {
@@ -117,67 +117,67 @@ try {
                 break;
             }
         }
-        
+
         if ($lastError) {
-            echo "   آخر خطأ: " . substr($lastError, 0, 100) . "...\n";
+            echo "   Last Error: " . substr($lastError, 0, 100) . "...\n";
         }
     } else {
-        echo "   ملف السجل غير موجود\n";
+        echo "   Log file not found\n";
     }
-    
-    // 8. مساحة التخزين
-    echo "\n8. مساحة التخزين:\n";
+
+    // 8. Storage space
+    echo "\n8. Storage Space:\n";
     $storagePath = storage_path();
     if (function_exists('disk_free_space')) {
         $freeBytes = disk_free_space($storagePath);
         $totalBytes = disk_total_space($storagePath);
         $usedBytes = $totalBytes - $freeBytes;
-        
-        echo "   المساحة المستخدمة: " . formatBytes($usedBytes) . "\n";
-        echo "   المساحة المتاحة: " . formatBytes($freeBytes) . "\n";
-        echo "   إجمالي المساحة: " . formatBytes($totalBytes) . "\n";
+
+        echo "   Used Space: " . formatBytes($usedBytes) . "\n";
+        echo "   Free Space: " . formatBytes($freeBytes) . "\n";
+        echo "   Total Space: " . formatBytes($totalBytes) . "\n";
     } else {
-        echo "   غير متاح على هذا النظام\n";
+        echo "   Not available on this system\n";
     }
     
-    // 9. التوصيات
-    echo "\n9. التوصيات:\n";
+    // 9. Recommendations
+    echo "\n9. Recommendations:\n";
     $recommendations = [];
-    
+
     if ($expiredSessions > 10) {
-        $recommendations[] = "تنظيف الجلسات المنتهية ($expiredSessions جلسة)";
+        $recommendations[] = "Clean expired sessions ($expiredSessions sessions)";
     }
-    
+
     if ($oldFiles > 5) {
-        $recommendations[] = "حذف ملفات الجلسة القديمة ($oldFiles ملف)";
+        $recommendations[] = "Delete old session files ($oldFiles files)";
     }
-    
+
     if ($todayErrors > 5) {
-        $recommendations[] = "مراجعة الأخطاء الحديثة ($todayErrors خطأ اليوم)";
+        $recommendations[] = "Review recent errors ($todayErrors errors today)";
     }
-    
+
     if (empty($recommendations)) {
-        echo "   ✓ لا توجد توصيات - النظام يعمل بشكل جيد\n";
+        echo "   ✓ No recommendations - System is running well\n";
     } else {
         foreach ($recommendations as $rec) {
             echo "   ⚠ $rec\n";
         }
     }
-    
+
 } catch (Exception $e) {
-    echo "خطأ في فحص النظام: " . $e->getMessage() . "\n";
+    echo "Error checking system: " . $e->getMessage() . "\n";
 }
 
-echo "\n✓ تم إنجاز فحص النظام بنجاح\n";
+echo "\n✓ System check completed successfully\n";
 echo str_repeat("=", 60) . "\n";
 
-// دالة مساعدة لتنسيق الأحجام
+// Helper function to format sizes
 function formatBytes($bytes, $precision = 2) {
     $units = array('B', 'KB', 'MB', 'GB', 'TB');
-    
+
     for ($i = 0; $bytes > 1024 && $i < count($units) - 1; $i++) {
         $bytes /= 1024;
     }
-    
+
     return round($bytes, $precision) . ' ' . $units[$i];
 }

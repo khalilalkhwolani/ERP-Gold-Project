@@ -14,25 +14,15 @@ return [
     |
     */
 
-    'postmark' => [
-        'token' => env('POSTMARK_TOKEN'),
+    'gold_prediction' => [
+        'api_url' => env('GOLD_PREDICTION_API_URL', 'http://127.0.0.1:5000'),
+        'timeout' => env('GOLD_PREDICTION_TIMEOUT', 30),
+        'auto_update_interval' => env('GOLD_PREDICTION_AUTO_UPDATE', 60), // minutes
     ],
 
-    'resend' => [
-        'key' => env('RESEND_KEY'),
-    ],
-
-    'ses' => [
-        'key' => env('AWS_ACCESS_KEY_ID'),
-        'secret' => env('AWS_SECRET_ACCESS_KEY'),
-        'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
-    ],
-
-    'slack' => [
-        'notifications' => [
-            'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
-            'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
-        ],
+    'exchange_rates' => [
+        'api_url' => env('EXCHANGE_RATES_API_URL', 'https://api.exchangerate-api.com/v4/latest/USD'),
+        'timeout' => env('EXCHANGE_RATES_TIMEOUT', 10),
     ],
 
 ];

@@ -15,9 +15,8 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        // استدعاء Seeder أسعار الصرف (اختياري)
         $this->call([
-            ExchangeRatesSeeder::class,
+            ChartAccountsSeeder::class,
         ]);
     }
 }

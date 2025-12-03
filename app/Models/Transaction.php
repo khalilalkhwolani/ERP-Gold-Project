@@ -19,22 +19,29 @@ class Transaction extends Model
         'AccountID',       // عميل/مورد
         'CurrencyID',
         'TotalAmount',
-        'PaidAmount',
         'TransactionDate',
         'Notes',
         'UserID',
         'OriginalTransactionID',
+        'DiscountPercent',  // نسبة الخصم
+        'PaidAmount',       // المبلغ المدفوع
+        'PaymentAccountID', // حساب الدفع
     ];
 
     protected $casts = [
         'TransactionDate' => 'datetime',
         'TotalAmount'     => 'decimal:2',
-        'PaidAmount'      => 'decimal:2',
     ];
 
     public function details(): HasMany
     {
         return $this->hasMany(TransactionDetail::class, 'TransactionID', 'TransactionID');
+    }
+
+    public function payments(): HasMany
+    {
+        // Related payment vouchers linked to this transaction (invoice)
+        return $this->hasMany(\App\Models\Payment::class, 'TransactionID', 'TransactionID');
     }
 
     public function account(): BelongsTo
@@ -51,6 +58,19 @@ class Transaction extends Model
     {
         // Foreign key on transactions = UserID, Owner key on users = UserID
         return $this->belongsTo(User::class, 'UserID', 'UserID');
+    }
+
+    // PaidAmount fallback accessor: derive from payments if column is absent in legacy DB
+    public function getPaidAmountAttribute($value)
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('transactions','PaidAmount')) {
+            $txnCol = \Illuminate\Support\Facades\Schema::hasColumn('payments','transaction_id') ? 'transaction_id' : 'TransactionID';
+            $amtCol = \Illuminate\Support\Facades\Schema::hasColumn('payments','amount') ? 'amount' : 'Amount';
+            return (float) \Illuminate\Support\Facades\DB::table('payments')
+                ->where($txnCol, $this->TransactionID)
+                ->sum($amtCol);
+        }
+        return (float) ($value ?? 0);
     }
 
     // حالة الدفع
@@ -84,4 +104,5 @@ class Transaction extends Model
             default           => 'معاملة',
         };
     }
+    
 }

@@ -18,9 +18,8 @@ echo "\n" . str_repeat("=", 60) . "\n";
 // 2. مراقبة الجلسات
 echo "👥 2. مراقبة الجلسات:\n";
 echo str_repeat("-", 40) . "\n";
-ob_start();
-include 'sessions/monitor_sessions.php';
-$sessionsOutput = ob_get_clean();
+// تشغيل كعملية منفصلة لتجنب تضارب Laravel
+$sessionsOutput = shell_exec('php tools/sessions/monitor_sessions.php 2>&1');
 echo $sessionsOutput;
 
 echo "\n" . str_repeat("=", 60) . "\n";
@@ -28,9 +27,8 @@ echo "\n" . str_repeat("=", 60) . "\n";
 // 3. اختبار JWT
 echo "🔐 3. اختبار JWT:\n";
 echo str_repeat("-", 40) . "\n";
-ob_start();
-include 'jwt/jwt_test.php';
-$jwtOutput = ob_get_clean();
+// تشغيل كعملية منفصلة لتجنب تضارب Laravel
+$jwtOutput = shell_exec('php tools/jwt/jwt_test.php 2>&1');
 echo $jwtOutput;
 
 echo "\n" . str_repeat("=", 60) . "\n";
@@ -38,9 +36,8 @@ echo "\n" . str_repeat("=", 60) . "\n";
 // 4. تنظيف الجلسات المنتهية
 echo "🧹 4. تنظيف الجلسات المنتهية:\n";
 echo str_repeat("-", 40) . "\n";
-ob_start();
-include 'sessions/cleanup_sessions.php';
-$cleanupOutput = ob_get_clean();
+// تشغيل كعملية منفصلة لتجنب تضارب Laravel
+$cleanupOutput = shell_exec('php tools/sessions/cleanup_sessions.php 2>&1');
 echo $cleanupOutput;
 
 // 5. ملخص نهائي
@@ -77,16 +74,16 @@ if ($issues == 0 && $warnings == 0) {
     }
 }
 
-echo "\n💡 للوصول لجميع الأدوات:\n";
-echo "   🌐 افتح: https://xau.test/tools/\n";
-echo "   📁 المسار: c:\\laragon\\www\\xau\\tools\\\n";
+echo "\n💡 To access all tools:\n";
+echo "   🌐 Open: https://xau.test/tools/\n";
+echo "   📁 Path: c:\\laragon\\www\\xau\\tools\\\n";
 
-echo "\n🛠️ الأدوات المتاحة:\n";
-echo "   • مراقبة الجلسات: tools/sessions/monitor_sessions.php\n";
-echo "   • تنظيف الجلسات: tools/sessions/cleanup_sessions.php\n";
-echo "   • اختبار JWT: tools/jwt/jwt_test.php\n";
-echo "   • فحص النظام: tools/system/health_check.php\n";
-echo "   • تقرير مفصل: tools/system/system_status.php\n";
+echo "\n🛠️ Available Tools:\n";
+echo "   • Session monitoring: tools/sessions/monitor_sessions.php\n";
+echo "   • Session cleanup: tools/sessions/cleanup_sessions.php\n";
+echo "   • JWT testing: tools/jwt/jwt_test.php\n";
+echo "   • System check: tools/system/health_check.php\n";
+echo "   • Detailed report: tools/system/system_status.php\n";
 
 echo "\n" . str_repeat("=", 60) . "\n";
-echo "✓ انتهى الفحص الشامل للنظام\n";
+echo "✓ Comprehensive system check completed\n";

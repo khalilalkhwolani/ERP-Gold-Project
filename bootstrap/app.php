@@ -19,18 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'security.headers' => \App\Http\Middleware\SecurityHeaders::class,
             'redirect.https'   => \App\Http\Middleware\RedirectToHttps::class,
             'api.rate.limit'   => \App\Http\Middleware\ApiRateLimit::class,
+            'cache.warmed'     => \App\Http\Middleware\EnsureCacheWarmed::class,
         ]);
 
-        // أضف الوسيطين إلى طبقة الويب وطبقة API (يمكن تعديل ذلك حسب الحاجة)
-        $middleware->web(append: [
-            \App\Http\Middleware\SecurityHeaders::class,
-            \App\Http\Middleware\RedirectToHttps::class,
-        ]);
-
-        $middleware->api(append: [
-            \App\Http\Middleware\SecurityHeaders::class,
-            \App\Http\Middleware\RedirectToHttps::class,
-        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

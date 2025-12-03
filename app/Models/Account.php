@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany as HasManyRelation;
 use Illuminate\Support\Facades\Schema;
 
 class Account extends Model
@@ -19,14 +21,19 @@ class Account extends Model
     // السماح بالتعبئة الجماعية لكلٍ من الأسماء الحديثة والقديمة
     protected $fillable = [
         // legacy
-        'AccountName', 'AccountType', 'Identifier', 'IsActive',
-        // modern
-        'name', 'account_type', 'identifier', 'is_active',
+        'AccountName', 'AccountType', 'IsActive', 'PhoneNumber', 'Address', 'Notes',
+        // modern (mapped via accessors)
+        'name', 'account_type', 'is_active', 'phone_number', 'address', 'notes',
+        // grouping flag
+        'is_group',
+        // hierarchy using parent ID
+        'ParentAccountID',
     ];
 
     protected $casts = [
         'IsActive' => 'boolean',
         'is_active' => 'boolean',
+        'is_group' => 'boolean',
     ];
 
     /*
@@ -63,12 +70,12 @@ class Account extends Model
         );
     }
 
-    // 'identifier' <-> 'Identifier'
+    // Identifier was removed from DB; keep accessor returning null for backward-compat fields in views/controllers if any remain temporarily
     protected function identifier(): Attribute
     {
         return Attribute::make(
-            get: fn ($value, $attributes) => $attributes['Identifier'] ?? null,
-            set: fn ($value) => ['Identifier' => $value],
+            get: fn ($value, $attributes) => null,
+            set: fn ($value) => [],
         );
     }
 
@@ -78,6 +85,33 @@ class Account extends Model
         return Attribute::make(
             get: fn ($value, $attributes) => (bool)($attributes['IsActive'] ?? false),
             set: fn ($value) => ['IsActive' => (bool)$value],
+        );
+    }
+
+    // 'phone_number' <-> 'PhoneNumber'
+    protected function phoneNumber(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value, $attributes) => $attributes['PhoneNumber'] ?? null,
+            set: fn ($value) => ['PhoneNumber' => $value],
+        );
+    }
+
+    // 'address' <-> 'Address'
+    protected function address(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value, $attributes) => $attributes['Address'] ?? null,
+            set: fn ($value) => ['Address' => $value],
+        );
+    }
+
+    // 'notes' <-> 'Notes'
+    protected function notes(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value, $attributes) => $attributes['Notes'] ?? null,
+            set: fn ($value) => ['Notes' => $value],
         );
     }
 
@@ -95,18 +129,27 @@ class Account extends Model
         return $query; // no-op if neither column exists
     }
 
-    /**
-     * تسمية نوع الحساب بالعربية
-     */
+    private static $typeTranslations = [
+        'Asset'      => 'أصل',
+        'Liability'  => 'خصم',
+        'Equity'     => 'حقوق ملكية',
+        'Revenue'    => 'إيراد',
+        'Expense'    => 'مصروف',
+        'Cashbox'    => 'صندوق',
+        'Bank'       => 'بنك',
+        'Customer'   => 'عميل',
+        'Supplier'   => 'مورد',
+        'Vendor'     => 'بائع',
+    ];
+
+    public static function getTypeTranslation(?string $type): string
+    {
+        return self::$typeTranslations[$type] ?? (string)($type ?? '');
+    }
+
     public function getTypeLabelAttribute(): string
     {
-        $type = $this->account_type;
-        return [
-            'Cashbox' => 'صندوق',
-            'Bank'    => 'بنك',
-            'Customer'=> 'عميل',
-            'Supplier'=> 'مورد',
-        ][$type] ?? (string)$type;
+        return self::getTypeTranslation($this->account_type);
     }
 
     /**
@@ -115,6 +158,18 @@ class Account extends Model
     public function balances(): HasMany
     {
         return $this->hasMany(AccountBalance::class, 'AccountID', 'AccountID');
+    }
+
+    // Parent account (hierarchy via ParentAccountID)
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Account::class, 'ParentAccountID', 'AccountID');
+    }
+
+    // Children accounts
+    public function children(): HasManyRelation
+    {
+        return $this->hasMany(Account::class, 'ParentAccountID', 'AccountID');
     }
     
     /**

@@ -9,8 +9,19 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Models\Transaction;
 use App\Models\Payment;
+use App\Models\Account;
+use App\Models\Product;
+use App\Models\Currency;
+use App\Models\Warehouse;
+use App\Models\Category;
 use App\Observers\TransactionObserver;
 use App\Observers\PaymentObserver;
+use App\Observers\AccountObserver;
+use App\Observers\ProductObserver;
+use App\Observers\CurrencyObserver;
+use App\Observers\WarehouseObserver;
+use App\Observers\CategoryObserver;
+use App\Services\CacheService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +36,12 @@ class AppServiceProvider extends ServiceProvider
             $factory->loadFromConfig(config('reports', []));
             return $factory;
         });
+
+        // Register CacheService as singleton
+        $this->app->singleton(CacheService::class);
+
+        // Register Voucher Services
+        $this->app->singleton(\App\Services\ReceiptVoucherService::class);
     }
 
     /**
@@ -58,6 +75,19 @@ class AppServiceProvider extends ServiceProvider
         // Register model observers for audit logging
         Transaction::observe(TransactionObserver::class);
         Payment::observe(PaymentObserver::class);
+
+        // Register cache invalidation observers
+        Account::observe(AccountObserver::class);
+        Product::observe(ProductObserver::class);
+        Currency::observe(CurrencyObserver::class);
+        Warehouse::observe(WarehouseObserver::class);
+        Category::observe(CategoryObserver::class);
+
+        // Register cache warm-up listener
+        \Illuminate\Support\Facades\Event::listen(
+            \App\Events\ApplicationBooted::class,
+            \App\Listeners\WarmUpCacheOnBoot::class
+        );
 
               // Super admin global bypass (IDs defined in .env SUPER_ADMIN_IDS)
               \Illuminate\Support\Facades\Gate::before(function (\App\Models\User $user, ?string $ability = null) {
@@ -113,5 +143,8 @@ class AppServiceProvider extends ServiceProvider
               \Illuminate\Support\Facades\Gate::define('Access_Transactions', function (\App\Models\User $user) {
                   return $user->hasPermission('Create_Sale_Invoice') || $user->hasPermission('Create_Purchase_Invoice');
               });
+
+              // Gold Prices management permission
+              \Illuminate\Support\Facades\Gate::define('manage_gold_prices', fn(\App\Models\User $user) => $user->hasPermission('manage_gold_prices'));
     }
 }

@@ -14,6 +14,30 @@ class Kernel extends ConsoleKernel
     {
         // تنظيف الجلسات المنتهية الصلاحية كل ساعة
         $schedule->command('sessions:clean')->hourly();
+        
+        // تسخين الكاش كل 30 دقيقة
+        $schedule->command('cache:warm-up-scheduled')
+            ->everyThirtyMinutes()
+            ->withoutOverlapping()
+            ->runInBackground();
+            
+        // تنظيف الكاش المنتهي الصلاحية يومياً في الساعة 2 صباحاً
+        $schedule->command('cache:clear')
+            ->dailyAt('02:00')
+            ->runInBackground();
+
+        // فحص تغييرات أسعار الذهب كل ساعة
+        $schedule->command('gold:check-price-changes --currency=YER')
+            ->hourly()
+            ->withoutOverlapping()
+            ->runInBackground();
+
+        // إرسال التقرير اليومي في الساعة 8 صباحاً
+        $schedule->command('gold:check-price-changes --currency=YER --send-report --update-predictions')
+            ->dailyAt('08:00')
+            ->withoutOverlapping()
+            ->runInBackground();
+
     }
 
     /**

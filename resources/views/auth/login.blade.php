@@ -7,21 +7,36 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @php
+        $logoCandidates = [
+            'images/logo-white.png','images/logo-white.svg','images/logo_white.png',
+            'images/Logo-white.png','images/LogoWhite.png','images/logo-black.png','images/logo-black.png'
+        ];
+        $logoPath = null;
+        foreach ($logoCandidates as $cand) {
+            if (file_exists(public_path($cand))) { $logoPath = asset($cand); break; }
+        }
+    @endphp
     <style>
         :root{
-            --gold: #d4af37;
-            --gold-dark: #b8941f;
-            --gold-light: #f0d78c;
-            --ink: #0f172a;
-            --bg: #0a0e1a;
-            --card: #0f1729;
-            --text: #e5e7eb;
-            --text-secondary: #94a3b8;
-            --error: #ef4444;
-            --success: #10b981;
+            /* لوحة ألوان جديدة متناسقة مع شعار أبيض على خلفية داكنة */
+            --bg: #041F28;            /* خلفية الصفحة العامة (حسب طلبك) */
+            --overlay: rgba(8, 12, 24, 0.55); /* طبقة شفافة فوق الخلفية */
+            --card: rgba(15, 23, 42, 0.55);   /* بطاقة زجاجية شفافة */
+            --blur: 12px;              /* مستوى الضبابية */
+            --text: #e6eaf2;           /* نص أساسي فاتح */
+            --muted: #b8c2d6;         /* نص ثانوي */
+            --line: rgba(255,255,255,0.08);
+            --gold-1: #f7e6a6;        /* تدرجات ذهبية للأزرار والحواف */
+            --gold-2: #e6d28a;
+            --gold-3: #d4af37;
+            --accent: #e6d28a;        /* لون تركيز الحقول والأيقونات */
+            --danger-bg: rgba(239,68,68,.15);
+            --danger-bd: rgba(239,68,68,.35);
+            --danger-tx: #ffd1d1;
         }
         
         * {
@@ -31,47 +46,59 @@
         }
         
         body {
-            font-family: 'Cairo', sans-serif;
-            background: var(--bg);
+            font-family: 'Tajawal', sans-serif;
             color: var(--text);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 90% 80%, rgba(212, 175, 55, 0.07) 0%, transparent 50%);
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            position: relative;
+            background: var(--bg);
+        }
+        /* خلفية بنمط شعار بوضعية غطاء كامل وشبه شفافية */
+        .bg-cover {
+            position: fixed;
+            inset: 0;
+            background: #041F28; /* حسب طلبك */
+            z-index: -2;
+        }
+        .bg-logo {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, var(--gold-1), var(--gold-2) 35%, var(--gold-3) 80%);
+            opacity: .06; /* أخف قليلاً لتعزيز التباين مع الحقول */
+            filter: none;
+            z-index: -1;
+            /* إعدادات القناع */
+            -webkit-mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            -webkit-mask-size: contain;
+            mask-repeat: no-repeat;
+            mask-position: center;
+            mask-size: contain;
         }
         
         .login-container {
             width: 100%;
-            max-width: 420px;
-            background: linear-gradient(145deg, var(--card), #0d1320);
-            border-radius: 16px;
+            max-width: 460px;
+            background: var(--card);
+            -webkit-backdrop-filter: blur(var(--blur));
+            backdrop-filter: blur(var(--blur));
+            border-radius: 18px;
             overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 24px 52px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(230, 210, 138, 0.18);
         }
         
         .login-header {
-            background: linear-gradient(90deg, var(--gold), var(--gold-dark));
-            padding: 25px 20px;
+            background: transparent;
+            padding: 28px 20px 10px;
             text-align: center;
             position: relative;
             overflow: hidden;
         }
         
-        .login-header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
-            transform: rotate(45deg);
-        }
+        .login-header::before { display:none; }
         
         .logo {
             display: flex;
@@ -81,29 +108,30 @@
             z-index: 1;
         }
         
-        .logo-icon {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, #fff, #f0d78c 30%, #d4af37 70%, #b8941f 100%);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5), inset 0 0 10px rgba(0, 0, 0, 0.2);
-            margin-bottom: 15px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
+        /* شعار أمامي بتدرج ذهبي عبر قناع */
+        .logo-gradient {
+            width: 180px;
+            height: 120px; /* اضبط الارتفاع حسب أبعاد شعارك */
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--gold-1), var(--gold-2) 40%, var(--gold-3) 85%);
+            filter: drop-shadow(0 8px 20px rgba(0,0,0,.35));
+            -webkit-mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            -webkit-mask-size: contain;
+            mask-repeat: no-repeat;
+            mask-position: center;
+            mask-size: contain;
         }
         
-        .logo-icon i {
-            font-size: 28px;
-            color: var(--ink);
-        }
+        .logo-icon { display:none; }
+        .logo-icon i { display:none; }
         
         .logo-text {
-            font-size: 20px;
+            font-size: 17px;
             font-weight: 700;
-            color: var(--ink);
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            color: var(--muted);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+            letter-spacing: 0.25px;
         }
         
         .login-body {
@@ -111,18 +139,19 @@
         }
         
         .login-title {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 10px;
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 8px;
             text-align: center;
-            color: var(--text);
+            color: #f5f6f8;
+            letter-spacing: 0.2px;
         }
         
         .login-subtitle {
-            font-size: 14px;
-            color: var(--text-secondary);
+            font-size: 13px;
+            color: #c9d2e2;
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
         }
         
         .form-group {
@@ -136,6 +165,7 @@
             font-size: 14px;
             color: var(--text);
         }
+        .form-label .req { color: var(--gold-2); }
         
         .form-control {
             position: relative;
@@ -146,52 +176,54 @@
             left: 15px;
             top: 50%;
             transform: translateY(-50%);
-            color: var(--gold);
+            color: var(--accent);
             font-size: 16px;
         }
         
         .form-input {
             width: 100%;
             padding: 14px 15px 14px 45px;
-            background: rgba(15, 22, 38, 0.7);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            border-radius: 10px;
+            background: rgba(8, 12, 24, 0.55);
+            border: 1px solid rgba(230, 210, 138, 0.22);
+            border-radius: 12px;
             color: var(--text);
             font-size: 15px;
-            font-family: 'Cairo', sans-serif;
-            transition: all 0.3s ease;
+            font-family: 'Tajawal', sans-serif;
+            transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
             outline: none;
         }
         
         .form-input::placeholder {
-            color: var(--text-secondary);
+            color: var(--muted);
         }
         
         .form-input:focus {
-            border-color: var(--gold);
-            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2);
-            background: rgba(15, 22, 38, 0.9);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(230,210,138,0.16);
+            background: rgba(10, 16, 28, 0.78);
         }
         
         .btn-login {
             width: 100%;
             padding: 14px;
-            background: linear-gradient(90deg, var(--gold), var(--gold-dark));
-            color: var(--ink);
+            background: linear-gradient(135deg, var(--gold-1), var(--gold-2) 35%, var(--gold-3) 80%);
+            color: #0e1426;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 16px;
-            font-weight: 700;
+            font-weight: 800;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 8px 15px rgba(212, 175, 55, 0.3);
-            margin-top: 10px;
-            font-family: 'Cairo', sans-serif;
+            transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+            box-shadow: 0 8px 18px rgba(212, 175, 55, 0.28);
+            margin-top: 12px;
+            font-family: 'Tajawal', sans-serif;
+            letter-spacing: 0.2px;
         }
         
         .btn-login:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 20px rgba(212, 175, 55, 0.4);
+            box-shadow: 0 12px 22px rgba(212, 175, 55, 0.38);
+            filter: brightness(1.02);
         }
         
         .btn-login:active {
@@ -199,23 +231,23 @@
         }
         
         .error-message {
-            background: rgba(239, 68, 68, 0.15);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            color: #fecaca;
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-bd);
+            color: var(--danger-tx);
             padding: 12px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 14px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             text-align: center;
         }
         
         .login-footer {
             text-align: center;
-            margin-top: 25px;
-            padding-top: 20px;
-            border-top: 1px solid rgba(148, 163, 184, 0.1);
-            font-size: 13px;
-            color: var(--text-secondary);
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            font-size: 12px;
+            color: var(--muted);
         }
         
         /* تأثيرات حركية */
@@ -241,12 +273,12 @@
     </style>
 </head>
 <body>
+    <div class="bg-cover"></div>
+    <div class="bg-logo" style="-webkit-mask-image:url('{{ $logoPath ?? asset('images/logo-black.png') }}'); mask-image:url('{{ $logoPath ?? asset('images/logo-black.png') }}');"></div>
     <div class="login-container">
         <div class="login-header">
             <div class="logo">
-                <div class="logo-icon">
-                    <i class="fas fa-gem"></i>
-                </div>
+                <div class="logo-gradient" style="-webkit-mask-image:url('{{ $logoPath ?? asset('images/logo-black.png') }}'); mask-image:url('{{ $logoPath ?? asset('images/logo-black.png') }}');"></div>
                 <div class="logo-text">نظام إدارة محل الذهب</div>
             </div>
         </div>

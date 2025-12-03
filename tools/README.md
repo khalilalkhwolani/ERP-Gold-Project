@@ -119,10 +119,10 @@ php tools/system/system_status.php
 php tools/sessions/cleanup_sessions.php
 ```
 
-### الواجهة الويب:
-- افتح: `https://xau.test/tools/`
-- اختر الأداة المطلوبة
-- تصفح التقارير
+### Web Interface:
+- Open: `https://xau.test/tools/`
+- Choose the required tool
+- Browse reports
 
 ---
 

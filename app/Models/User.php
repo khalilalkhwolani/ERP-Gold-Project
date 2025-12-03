@@ -54,10 +54,19 @@ class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims(): array
     {
         return [
-            'uid'      => $this->UserID,
+            'uid' => $this->UserID,
             'username' => $this->UserName,
         ];
     }
+    protected $casts = [
+        'IsActive' => 'bool',
+    ];
+
+    public function isActive(): bool
+    {
+        return (bool) $this->IsActive;
+    }
+
 
     // Relationships
     public function personalAccessTokens()
@@ -89,7 +98,8 @@ class User extends Authenticatable implements JWTSubject
         }
 
         $groupId = $this->GroupID ?? null;
-        if (!$groupId) return false;
+        if (!$groupId)
+            return false;
 
         return DB::table('grouppermissions as gp')
             ->join('permissions as p', 'p.PermissionID', '=', 'gp.PermissionID')

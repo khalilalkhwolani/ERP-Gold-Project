@@ -23,7 +23,7 @@ class AccountBalanceReportGenerator implements ReportGeneratorInterface
                 'a.id',
                 'a.name',
                 'a.account_type',
-                'a.identifier',
+                
                 'a.is_active',
                 'ab.current_balance',
                 'ab.updated_at as balance_updated_at',
@@ -67,7 +67,7 @@ class AccountBalanceReportGenerator implements ReportGeneratorInterface
                     'id' => $row->id,
                     'name' => $row->name,
                     'type' => $row->account_type,
-                    'identifier' => $row->identifier,
+                    'identifier' => null,
                     'is_active' => (bool) $row->is_active,
                     'balances' => []
                 ];
@@ -237,28 +237,26 @@ class AccountBalanceReportGenerator implements ReportGeneratorInterface
             return '';
         }
 
-        $csv = "Account ID,Account Name,Type,Identifier,Active,Currency Code,Currency Name,Balance,Updated At\n";
+        $csv = "Account ID,Account Name,Type,Active,Currency Code,Currency Name,Balance,Updated At\n";
         
         foreach ($data['data'] as $account) {
             if (empty($account['balances'])) {
                 // حساب بدون أرصدة
                 $csv .= sprintf(
-                    "%s,\"%s\",%s,\"%s\",%s,N/A,N/A,0,N/A\n",
+                    "%s,\"%s\",%s,%s,N/A,N/A,0,N/A\n",
                     $account['id'],
                     $account['name'],
                     $account['type'],
-                    $account['identifier'],
                     $account['is_active'] ? 'Yes' : 'No'
                 );
             } else {
                 // حساب مع أرصدة
                 foreach ($account['balances'] as $balance) {
                     $csv .= sprintf(
-                        "%s,\"%s\",%s,\"%s\",%s,%s,\"%s\",%s,%s\n",
+                        "%s,\"%s\",%s,%s,%s,\"%s\",%s,%s\n",
                         $account['id'],
                         $account['name'],
                         $account['type'],
-                        $account['identifier'],
                         $account['is_active'] ? 'Yes' : 'No',
                         $balance['currency_code'],
                         $balance['currency_name'],
@@ -288,7 +286,8 @@ class AccountBalanceReportGenerator implements ReportGeneratorInterface
             $accountNode->addChild('id', $account['id']);
             $accountNode->addChild('name', htmlspecialchars($account['name']));
             $accountNode->addChild('type', $account['type']);
-            $accountNode->addChild('identifier', htmlspecialchars($account['identifier']));
+            // identifier removed from schema; omit from XML
+            // $accountNode->addChild('identifier', htmlspecialchars($account['identifier']));
             $accountNode->addChild('is_active', $account['is_active'] ? 'true' : 'false');
             
             $balancesNode = $accountNode->addChild('balances');

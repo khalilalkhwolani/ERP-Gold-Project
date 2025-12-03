@@ -63,7 +63,7 @@
                 'المدفوعات'     => ['Receive_Payments','Payments_Create','Payments_Delete'],
                 'المخزون'       => ['Manage_Products','Manage_Inventory','Inventory_Create','Inventory_Edit','Inventory_Delete'],
                 'الحسابات'      => ['Manage_Accounts','Accounts_Create','Accounts_Edit','Accounts_Delete'],
-                'التقارير'      => ['View_Financial_Reports'],
+                'التقارير'      => ['View_Financial_Reports','View_Income_Statement','View_Trial_Balance','View_Accounts_Summary','View_Account_Statement','View_Inventory_Stock','View_Inventory_Movement','View_Sales_Report','View_Sales_By_Product','View_Sales_By_Customer','View_Sales_Profit'],
                 'الإعدادات'     => ['Manage_Users','Manage_Settings','Users_Create','Users_Edit','Users_Delete','Roles_Create','Roles_Edit','Roles_Delete','Currencies_Create','Currencies_Edit','Currencies_Delete','Categories_Create','Categories_Edit','Categories_Delete'],
             ];
 

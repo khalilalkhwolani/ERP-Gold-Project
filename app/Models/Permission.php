@@ -62,6 +62,25 @@ class Permission extends Model
             'Categories_Create'       => 'إضافة تصنيف',
             'Categories_Edit'         => 'تعديل تصنيف',
             'Categories_Delete'       => 'حذف تصنيف',
+
+            // Gold prices
+            'manage_gold_prices'      => 'إدارة أسعار الذهب اليومية',
+
+            // تقارير مالية تفصيلية
+            'View_Income_Statement'   => 'عرض قائمة الدخل',
+            'View_Trial_Balance'      => 'عرض ميزان المراجعة',
+            'View_Accounts_Summary'   => 'عرض قائمة الحسابات',
+            'View_Account_Statement'  => 'عرض كشف الحساب',
+
+            // تقارير المخزون
+            'View_Inventory_Stock'    => 'عرض أرصدة المخزون',
+            'View_Inventory_Movement' => 'عرض حركة المخزون',
+
+            // تقارير المبيعات والأرباح
+            'View_Sales_Report'       => 'عرض تقرير المبيعات',
+            'View_Sales_By_Product'   => 'عرض المبيعات حسب المنتج',
+            'View_Sales_By_Customer'  => 'عرض المبيعات حسب العميل',
+            'View_Sales_Profit'       => 'عرض تقرير المبيعات والأرباح',
         ];
     }
 

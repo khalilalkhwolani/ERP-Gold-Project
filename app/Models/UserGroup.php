@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class UserGroup extends Model
-{
+{ 
     use HasFactory;
 
     protected $table = 'usergroups'; // map to UserGroups (MySQL is case-insensitive)
@@ -17,7 +17,7 @@ class UserGroup extends Model
         'GroupName',
     ];
 
-    // Many-to-many: UserGroups <-> Permissions via GroupPermissions
+    // Many-to-many: UserGroups <-> Permissions via grouppermissions
     public function permissions()
     {
         return $this->belongsToMany(Permission::class, 'grouppermissions', 'GroupID', 'PermissionID');

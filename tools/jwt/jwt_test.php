@@ -1,9 +1,9 @@
 <?php
-// تحديد المسار الصحيح
+// Set correct path
 $basePath = dirname(dirname(__DIR__));
 require_once $basePath . '/vendor/autoload.php';
 
-// تحميل Laravel
+// Load Laravel
 $app = require_once $basePath . '/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
@@ -11,135 +11,135 @@ $kernel->bootstrap();
 use App\Models\User;
 use App\Services\Auth\AuthService;
 
-echo "=== اختبار JWT الشامل ===\n";
-echo "التاريخ والوقت: " . date('Y-m-d H:i:s') . "\n";
+echo "=== Comprehensive JWT Test ===\n";
+echo "Date & Time: " . date('Y-m-d H:i:s') . "\n";
 echo str_repeat("=", 50) . "\n";
 
 try {
-    // 1. فحص إعدادات JWT
-    echo "1. إعدادات JWT:\n";
+    // 1. JWT settings check
+    echo "1. JWT Settings:\n";
     $jwtTtl = config('jwt.ttl', 60);
     $jwtSecret = config('jwt.secret');
     $jwtAlgo = config('jwt.algo', 'HS256');
-    
-    echo "   JWT_TTL: $jwtTtl دقيقة\n";
-    echo "   JWT_SECRET: " . (strlen($jwtSecret) > 10 ? "موجود (" . strlen($jwtSecret) . " حرف)" : "مفقود") . "\n";
+
+    echo "   JWT_TTL: $jwtTtl minutes\n";
+    echo "   JWT_SECRET: " . (strlen($jwtSecret) > 10 ? "Present (" . strlen($jwtSecret) . " chars)" : "Missing") . "\n";
     echo "   JWT_ALGO: $jwtAlgo\n";
-    
-    // 2. فحص المستخدمين
-    echo "\n2. المستخدمين المتاحين:\n";
+
+    // 2. Available users check
+    echo "\n2. Available Users:\n";
     $users = User::where('IsActive', 1)->get();
     foreach ($users as $user) {
-        $username = $user->UserName ?: 'غير محدد';
-        echo "   - ID: {$user->UserID}, اسم المستخدم: {$username}, الاسم: {$user->FullName}\n";
+        $username = $user->UserName ?: 'Not specified';
+        echo "   - ID: {$user->UserID}, Username: {$username}, Name: {$user->FullName}\n";
     }
-    
+
     if ($users->isEmpty()) {
-        echo "   ⚠ لا يوجد مستخدمين فعالين\n";
+        echo "   ⚠ No active users found\n";
         exit;
     }
-    
-    // 3. اختبار AuthService
-    echo "\n3. اختبار AuthService:\n";
+
+    // 3. AuthService test
+    echo "\n3. AuthService Test:\n";
     $authService = new AuthService();
-    
-    // البحث عن مستخدم له username
+
+    // Find user with username
     $testUser = $users->where('UserName', '!=', null)->where('UserName', '!=', '')->first();
     if (!$testUser) {
-        echo "   ⚠ لا يوجد مستخدم بـ username صالح للاختبار\n";
-        
-        // إنشاء username للمستخدم الأول
+        echo "   ⚠ No user with valid username for testing\n";
+
+        // Create username for first user
         $firstUser = $users->first();
         $firstUser->UserName = 'admin';
         $firstUser->save();
-        echo "   ✓ تم إنشاء username 'admin' للمستخدم الأول\n";
+        echo "   ✓ Created username 'admin' for first user\n";
         $testUser = $firstUser;
     }
-    
-    echo "   المستخدم المختبر: {$testUser->UserName} (ID: {$testUser->UserID})\n";
-    
-    // 4. اختبار إنشاء Token
-    echo "\n4. اختبار إنشاء Token:\n";
+
+    echo "   Test User: {$testUser->UserName} (ID: {$testUser->UserID})\n";
+
+    // 4. Token creation test
+    echo "\n4. Token Creation Test:\n";
     try {
         $token = \PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth::fromUser($testUser, [
             'uid' => $testUser->UserID,
             'username' => $testUser->UserName,
         ]);
-        
-        echo "   ✓ تم إنشاء Token بنجاح\n";
+
+        echo "   ✓ Token created successfully\n";
         echo "   Token: " . substr($token, 0, 50) . "...\n";
-        
-        // 5. فحص Token
-        echo "\n5. فحص Token:\n";
+
+        // 5. Token verification
+        echo "\n5. Token Verification:\n";
         $payload = \PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth::setToken($token)->getPayload();
-        
-        echo "   المستخدم: " . $payload->get('username') . "\n";
+
+        echo "   User: " . $payload->get('username') . "\n";
         echo "   UID: " . $payload->get('uid') . "\n";
-        echo "   وقت الإنشاء: " . date('Y-m-d H:i:s', $payload->get('iat')) . "\n";
-        echo "   وقت الانتهاء: " . date('Y-m-d H:i:s', $payload->get('exp')) . "\n";
-        
+        echo "   Created: " . date('Y-m-d H:i:s', $payload->get('iat')) . "\n";
+        echo "   Expires: " . date('Y-m-d H:i:s', $payload->get('exp')) . "\n";
+
         $timeLeft = $payload->get('exp') - time();
-        echo "   الوقت المتبقي: " . round($timeLeft / 60, 2) . " دقيقة\n";
+        echo "   Time Left: " . round($timeLeft / 60, 2) . " minutes\n";
         
-        // 6. اختبار الحصول على المستخدم من Token
-        echo "\n6. اختبار الحصول على المستخدم:\n";
+        // 6. Get user from token test
+        echo "\n6. Get User from Token Test:\n";
         $userFromToken = \PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth::setToken($token)->authenticate();
-        echo "   ✓ تم الحصول على المستخدم: {$userFromToken->FullName}\n";
-        
-        // 7. اختبار تجديد Token
-        echo "\n7. اختبار تجديد Token:\n";
+        echo "   ✓ Retrieved user: {$userFromToken->FullName}\n";
+
+        // 7. Token refresh test
+        echo "\n7. Token Refresh Test:\n";
         try {
             $newToken = \PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth::setToken($token)->refresh();
-            echo "   ✓ تم تجديد Token بنجاح\n";
-            echo "   Token الجديد: " . substr($newToken, 0, 50) . "...\n";
+            echo "   ✓ Token refreshed successfully\n";
+            echo "   New Token: " . substr($newToken, 0, 50) . "...\n";
         } catch (Exception $e) {
-            echo "   ⚠ خطأ في تجديد Token: " . $e->getMessage() . "\n";
+            echo "   ⚠ Error refreshing token: " . $e->getMessage() . "\n";
         }
-        
-        // 8. اختبار إلغاء Token
-        echo "\n8. اختبار إلغاء Token:\n";
+
+        // 8. Token invalidation test
+        echo "\n8. Token Invalidation Test:\n";
         try {
             \PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth::setToken($token)->invalidate();
-            echo "   ✓ تم إلغاء Token بنجاح\n";
-            
-            // محاولة استخدام Token المُلغى
+            echo "   ✓ Token invalidated successfully\n";
+
+            // Try using invalidated token
             try {
                 \PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth::setToken($token)->authenticate();
-                echo "   ⚠ Token مُلغى لكن لا يزال يعمل (مشكلة!)\n";
+                echo "   ⚠ Invalidated token still works (issue!)\n";
             } catch (Exception $e) {
-                echo "   ✓ تم رفض Token المُلغى بشكل صحيح\n";
+                echo "   ✓ Invalidated token correctly rejected\n";
             }
         } catch (Exception $e) {
-            echo "   ⚠ خطأ في إلغاء Token: " . $e->getMessage() . "\n";
+            echo "   ⚠ Error invalidating token: " . $e->getMessage() . "\n";
         }
-        
+
     } catch (Exception $e) {
-        echo "   ✗ خطأ في إنشاء Token: " . $e->getMessage() . "\n";
+        echo "   ✗ Error creating token: " . $e->getMessage() . "\n";
     }
     
-    // 9. فحص API Routes
-    echo "\n9. مسارات API المتاحة:\n";
-    echo "   POST https://xau.test/api/login - تسجيل الدخول\n";
-    echo "   GET  https://xau.test/api/me - معلومات المستخدم\n";
-    echo "   POST https://xau.test/api/refresh - تجديد Token\n";
-    echo "   POST https://xau.test/api/logout - تسجيل الخروج\n";
-    
-    // 10. ملخص الحالة
-    echo "\n10. ملخص حالة JWT:\n";
+    // 9. API Routes check
+    echo "\n9. Available API Routes:\n";
+    echo "   POST https://xau.test/api/login - Login\n";
+    echo "   GET  https://xau.test/api/me - User info\n";
+    echo "   POST https://xau.test/api/refresh - Refresh token\n";
+    echo "   POST https://xau.test/api/logout - Logout\n";
+
+    // 10. Status summary
+    echo "\n10. JWT Status Summary:\n";
     if (strlen($jwtSecret) > 10) {
-        echo "   ✅ JWT مُعد بشكل صحيح\n";
-        echo "   ✅ مدة الصلاحية: $jwtTtl دقيقة (تسجيل خروج تلقائي)\n";
-        echo "   ✅ يمكن تجديد Token قبل انتهاء الصلاحية\n";
-        echo "   ✅ Token يُلغى عند تسجيل الخروج\n";
-        echo "   ✅ النظام جاهز للاستخدام على https://xau.test\n";
+        echo "   ✅ JWT configured correctly\n";
+        echo "   ✅ Lifetime: $jwtTtl minutes (automatic logout)\n";
+        echo "   ✅ Token can be refreshed before expiration\n";
+        echo "   ✅ Token invalidated on logout\n";
+        echo "   ✅ System ready for use on https://xau.test\n";
     } else {
-        echo "   ❌ JWT غير مُعد بشكل صحيح\n";
+        echo "   ❌ JWT not configured correctly\n";
     }
-    
+
 } catch (Exception $e) {
-    echo "خطأ في اختبار JWT: " . $e->getMessage() . "\n";
+    echo "JWT test error: " . $e->getMessage() . "\n";
     echo "Stack trace: " . $e->getTraceAsString() . "\n";
 }
 
 echo "\n" . str_repeat("=", 50) . "\n";
-echo "✓ انتهى اختبار JWT\n";
+echo "✓ JWT test completed\n";

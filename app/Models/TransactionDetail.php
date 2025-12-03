@@ -9,22 +9,27 @@ class TransactionDetail extends Model
 {
     // Match DB: table name is `transactiondetails`
     protected $table = 'transactiondetails';
-    public $timestamps = true;
+    public $timestamps = false;
 
     protected $fillable = [
         'TransactionID',
-        'ProductID',
+        'ItemID',
         'Quantity',      // قطع أو وزن
-        'UnitPrice',
-        'LineTotal',
         'Weight',        // عمود مطابق للقاعدة
+        'GoldPricePerGram', // سعر الذهب للجرام الواحد
+        'LaborCost',     // تكلفة المصنعية
+        'StonePrice',    // سعر الأحجار
+        'LineTotal',     // الإجمالي
+        'CostAmount',    // تكلفة البضاعة المباعة (COGS)
     ];
 
     protected $casts = [
-        'Quantity'  => 'decimal:3',
-        'Weight'    => 'decimal:3',
-        'UnitPrice' => 'decimal:2',
-        'LineTotal' => 'decimal:2',
+        'Quantity'        => 'decimal:3',
+        'Weight'          => 'decimal:3',
+        'GoldPricePerGram'=> 'decimal:2',
+        'LaborCost'       => 'decimal:2',
+        'StonePrice'      => 'decimal:2',
+        'LineTotal'       => 'decimal:2',
     ];
 
     public function transaction(): BelongsTo
@@ -32,8 +37,9 @@ class TransactionDetail extends Model
         return $this->belongsTo(Transaction::class, 'TransactionID', 'TransactionID');
     }
 
-    public function product(): BelongsTo
+    // Each detail references a concrete inventory item
+    public function inventoryItem(): BelongsTo
     {
-        return $this->belongsTo(Product::class, 'ProductID', 'ProductID');
+        return $this->belongsTo(InventoryItem::class, 'ItemID', 'ItemID');
     }
 }

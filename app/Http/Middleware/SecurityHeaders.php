@@ -32,7 +32,7 @@ class SecurityHeaders
         $csp = [
             "default-src 'self'",
             // Allow JS from self and known CDNs (HTTPS only)
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://code.jquery.com",
             // Allow CSS from self and CDNs + inline (Bootstrap/FontAwesome/Google Fonts) (HTTPS only)
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com",
             // Images (HTTPS preferred)

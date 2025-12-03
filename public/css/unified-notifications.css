@@ -1,0 +1,217 @@
+/**
+ * أنماط التنبيهات الموحدة
+ * تدعم التصميم العربي والألوان المتسقة
+ */
+
+/* حاوي التنبيهات */
+.toast-container {
+    z-index: 9999 !important;
+    position: fixed !important;
+    top: 20px !important;
+    left: 20px !important; /* للعربية نستخدم left بدلاً من right */
+    max-width: 400px;
+}
+
+/* تنسيق التنبيهات */
+.toast {
+    margin-bottom: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border: none;
+    min-width: 300px;
+    font-family: 'Tajawal', sans-serif;
+    direction: rtl;
+    text-align: right;
+}
+
+/* أنواع التنبيهات */
+.toast.bg-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+    color: white !important;
+}
+
+.toast.bg-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%) !important;
+    color: white !important;
+}
+
+.toast.bg-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #f39c12 100%) !important;
+    color: #212529 !important;
+}
+
+.toast.bg-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #3498db 100%) !important;
+    color: white !important;
+}
+
+/* محتوى التنبيه */
+.toast-body {
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.toast-body i {
+    font-size: 16px;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+/* زر الإغلاق */
+.toast .btn-close {
+    margin: 8px;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.toast .btn-close:hover {
+    opacity: 1;
+}
+
+.toast .btn-close-white {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* تأثيرات الحركة */
+.toast.showing {
+    animation: slideInRight 0.3s ease-out;
+}
+
+.toast.hide {
+    animation: slideOutRight 0.3s ease-in;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+/* تجاوب مع الشاشات الصغيرة */
+@media (max-width: 576px) {
+    .toast-container {
+        left: 10px !important;
+        right: 10px !important;
+        max-width: none;
+    }
+    
+    .toast {
+        min-width: auto;
+        width: 100%;
+    }
+    
+    .toast-body {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+}
+
+/* تحسينات للوضع المظلم */
+@media (prefers-color-scheme: dark) {
+    .toast {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    .toast.bg-warning {
+        color: #000 !important;
+    }
+}
+
+/* تنسيق خاص للتنبيهات الطويلة */
+.toast-body.long-message {
+    max-height: 120px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.toast-body.long-message::-webkit-scrollbar {
+    width: 4px;
+}
+
+.toast-body.long-message::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.toast-body.long-message::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+}
+
+/* تأثيرات إضافية للتفاعل */
+.toast:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    transition: all 0.2s ease;
+}
+
+/* أيقونات مخصصة للأنواع المختلفة */
+.toast.bg-success .toast-body i::before {
+    content: "\f058"; /* fa-check-circle */
+}
+
+.toast.bg-danger .toast-body i::before {
+    content: "\f06a"; /* fa-exclamation-circle */
+}
+
+.toast.bg-warning .toast-body i::before {
+    content: "\f071"; /* fa-exclamation-triangle */
+}
+
+.toast.bg-info .toast-body i::before {
+    content: "\f05a"; /* fa-info-circle */
+}
+
+/* تحسينات الوصولية */
+.toast[role="alert"] {
+    position: relative;
+}
+
+.toast[aria-live="assertive"] {
+    /* للقارئات الشاشة */
+}
+
+/* تنسيق خاص للرسائل متعددة الأسطر */
+.toast-body br {
+    line-height: 1.6;
+}
+
+.toast-body .highlight {
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* تأثير النبض للتنبيهات المهمة */
+.toast.pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    50% {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+    100% {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+}
