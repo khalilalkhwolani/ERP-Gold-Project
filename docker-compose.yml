@@ -1,0 +1,129 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gold-system-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - gold-system-network
+    depends_on:
+      - db
+      - redis
+
+  webserver:
+    image: nginx:alpine
+    container_name: gold-system-webserver
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/conf.d/:/etc/nginx/conf.d/
+    networks:
+      - gold-system-network
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.0
+    container_name: gold-system-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: gold_system
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: gold_user
+      MYSQL_PASSWORD: gold_password
+    volumes:
+      - gold-system-db-data:/var/lib/mysql
+      - ./docker/mysql/my.cnf:/etc/mysql/my.cnf
+    ports:
+      - "3307:3306"
+    networks:
+      - gold-system-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: gold-system-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - gold-system-redis-data:/data
+    networks:
+      - gold-system-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: gold-system-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: gold_user
+      PMA_PASSWORD: gold_password
+    ports:
+      - "8081:80"
+    networks:
+      - gold-system-network
+    depends_on:
+      - db
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: gold-system-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - gold-system-network
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gold-system-queue
+    restart: unless-stopped
+    command: php artisan queue:work --verbose --tries=3 --timeout=90
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    networks:
+      - gold-system-network
+    depends_on:
+      - db
+      - redis
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gold-system-scheduler
+    restart: unless-stopped
+    command: php artisan schedule:work
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    networks:
+      - gold-system-network
+    depends_on:
+      - db
+      - redis
+
+networks:
+  gold-system-network:
+    driver: bridge
+
+volumes:
+  gold-system-db-data:
+    driver: local
+  gold-system-redis-data:
+    driver: local
