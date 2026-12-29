@@ -2,6 +2,10 @@
 
 An Arabic-language inventory and accounting system for jewelry shops. It tracks stock by gold purity and connects purchases, sales and account balances. To see the screens before setting up PHP, open the [screenshot gallery](GALLERY.md).
 
+![Arabic jewelry ERP dashboard, account tree, reports and settings](docs/previews/jewelry-erp.webp)
+
+[View the five screens at full size](GALLERY.md)
+
 ## Explore the application
 
 | Task | Where to start |
@@ -184,25 +188,25 @@ composer run dev
 
 ## 📱 لقطات الشاشة
 
-### 🏠 لوحة التحكم الرئيسية
-![لوحة التحكم الرئيسية](screenshots/dashboard-main.png)
-*لوحة تحكم شاملة مع إحصائيات فورية ومؤشرات الأداء الرئيسية*
+### لوحة التحكم
 
-### 💰 نظام المبيعات المتطور
-![نظام المبيعات](screenshots/sales-create.png)
-*واجهة إنشاء فاتورة بيع مع حسابات تلقائية للأوزان والعيارات*
+![لوحة التحكم](screenshots/settings-general.png)
 
-### 📦 إدارة المخزون الذكية
-![إدارة المخزون](screenshots/inventory-list.png)
-*نظام مخزون متطور مع تتبع دقيق للقطع والأوزان والعيارات*
+### دليل الحسابات
 
-### 📊 تقارير وإحصائيات متقدمة
-![التقارير والإحصائيات](screenshots/reports-dashboard.png)
-*تقارير شاملة ومفصلة مع رسوم بيانية تفاعلية*
+![دليل الحسابات](screenshots/dashboard-main.png)
 
-### ⚙️ إعدادات النظام
-![إعدادات النظام](screenshots/settings-general.png)
-*لوحة إعدادات شاملة لتخصيص النظام حسب احتياجاتك*
+### لوحة التقارير
+
+![لوحة التقارير](screenshots/inventory-list.png)
+
+### المبيعات الشهرية والإجراءات السريعة
+
+![المبيعات الشهرية والإجراءات السريعة](screenshots/sales-create.png)
+
+### إعدادات النظام
+
+![إعدادات النظام](screenshots/reports-dashboard.png)
 
 ---
 
