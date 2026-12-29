@@ -1,5 +1,38 @@
-# 💎 نظام إدارة المجوهرات والذهب المتطور
-### Gold & Jewelry Management System
+# Gold and jewelry ERP for Laravel
+
+An Arabic-language inventory and accounting system for jewelry shops. It tracks stock by gold purity and connects purchases, sales and account balances. To see the screens before setting up PHP, open the [screenshot gallery](GALLERY.md).
+
+## Explore the application
+
+| Task | Where to start |
+| --- | --- |
+| Follow a request from the browser | [Web routes](routes/web.php) and [controllers](app/Http/Controllers) |
+| Check how the shop records inventory and transactions | [Models](app/Models) and [database migrations](database/migrations) |
+| Find the Arabic interface | [Blade views](resources/views) and [translations](lang) |
+
+## Local setup
+
+Use PHP 8.2 or later, Composer, Node.js and npm. From a fresh checkout, run the following commands.
+
+```sh
+composer install
+cp .env.example .env
+php artisan key:generate
+npm install
+npm run build
+```
+
+Set the database connection in `.env` to a new, empty local database. Use the migrations to create the schema. You can skip the SQL exports when exploring the project.
+
+```sh
+php artisan migrate
+php artisan serve
+```
+
+Open the address printed by Artisan. For more details, see the [quick start](docs/quick-start.md) and the Arabic guide below.
+
+## 💎 نظام إدارة المجوهرات والذهب المتطور
+
 
 <div align="center">
 
@@ -11,7 +44,7 @@
 
 **نظام شامل ومتطور لإدارة تجارة الذهب والمجوهرات مع ميزات احترافية متقدمة**
 
-[🚀 التثبيت](#-التثبيت) • [✨ الميزات](#-الميزات-الرئيسية) • [📱 لقطات الشاشة](#-لقطات-الشاشة) • [🔧 التكوين](#-التكوين) • [📚 التوثيق](#-التوثيق)
+[🚀 التثبيت](#-التثبيت) • [✨ الميزات](#-الميزات-الرئيسية) • [📱 لقطات الشاشة](#-لقطات-الشاشة) • [📚 التوثيق](#-التوثيق)
 
 </div>
 
@@ -229,24 +262,10 @@ const searchInventory = async (query) => {
 
 ## 📚 التوثيق
 
-### 📖 دليل المستخدم
 - [دليل البدء السريع](docs/quick-start.md)
-- [إدارة المبيعات](docs/sales-guide.md)
-- [إدارة المخزون](docs/inventory-guide.md)
-- [النظام المحاسبي](docs/accounting-guide.md)
-
-### 🔧 دليل المطور
-- [هيكل المشروع](docs/project-structure.md)
-- [API Documentation](docs/api-reference.md)
-- [قاعدة البيانات](docs/database-schema.md)
-- [الاختبارات](docs/testing-guide.md)
-
-### 🐛 استكشاف الأخطاء
-- [المشاكل الشائعة](docs/troubleshooting.md)
+- [معرض صور النظام](GALLERY.md)
 - [سجل التغييرات](CHANGELOG.md)
-- [الأسئلة الشائعة](docs/faq.md)
-
----
+- [دليل المساهمة](CONTRIBUTING.md)
 
 ## 🤝 المساهمة
 
