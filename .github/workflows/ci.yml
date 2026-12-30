@@ -71,6 +71,12 @@ jobs:
     - name: Generate JWT secret
       run: php artisan jwt:secret
 
+    - name: Load schema-only baseline into the disposable MySQL service
+      env:
+        MYSQL_PWD: ${{ env.DB_PASSWORD }}
+      run: |
+        test "$DB_HOST" = 127.0.0.1 && test "$DB_DATABASE" = gold_system_test || exit 1
+        mysql --protocol=tcp -h "$DB_HOST" -u "$DB_USERNAME" "$DB_DATABASE" < .github/ci/base-schema.sql
     - name: Set up database
       run: |
         php artisan migrate --force
@@ -146,6 +152,8 @@ jobs:
         tar -czf gold-system-${{ github.sha }}.tar.gz \
           --exclude=node_modules \
           --exclude=.git \
+          --exclude=DB \
+          --exclude=.env \
           --exclude=tests \
           --exclude=.github \
           .
